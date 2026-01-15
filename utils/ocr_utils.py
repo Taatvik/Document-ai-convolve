@@ -1,11 +1,19 @@
-from paddleocr import PaddleOCR
+from paddleocr import PaddleOCR  # type: ignore
 
-ocr = PaddleOCR(use_angle_cls=True, lang='en')
-
+ocr = PaddleOCR(
+    use_angle_cls=True,
+    lang="en",
+    enable_mkldnn=False
+)
 def extract_text_from_image(image_path):
     result = ocr.ocr(image_path)
-    text_lines = []
-    for line in result:
-        for word in line:
-            text_lines.append(word[1][0])
-    return "\n".join(text_lines)
+
+    lines = []
+
+    if not result or not result[0]:
+        return lines
+
+    for block in result[0]:
+        lines.append(block[1][0])
+
+    return lines
